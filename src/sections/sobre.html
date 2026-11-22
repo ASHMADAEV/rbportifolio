@@ -1,0 +1,170 @@
+<!-- 02 Sobre: título condensado com a bio ao lado; embaixo, três colunas com fio entre elas: formação e serviços,
+     o processo em cinco passos (linha do tempo vermelha) e o card vermelho com a frase e a assinatura. -->
+<section class="secao sobre" id="sobre" data-montagem="sobre" data-reforco="4">
+  <div class="secao__dentro">
+    <div class="sobre__topo">
+      <div>
+        <span class="secao__rotulo" data-camada="texto">02 / Por trás do código</span>
+        <h2 class="titulo-cond"><span data-camada="texto">Mais que código<span class="pq">.</span></span><br /><span data-camada="texto">Sistemas que <span class="vermelho">trabalham.</span></span></h2>
+
+        <!-- Progress Metric Card — dados demonstrativos de atividade dos agentes -->
+        <div class="pmc-root" aria-label="Métricas de atividade dos agentes de IA" role="region">
+
+          <!-- gráfico (atrás do conteúdo) -->
+          <div class="pmc-region">
+            <div class="pmc-brilho"></div>
+            <div class="pmc-dots">
+              <svg aria-hidden="true">
+                <defs>
+                  <pattern id="pmc-grid" width="14" height="14" patternUnits="userSpaceOnUse">
+                    <circle cx="1" cy="1" r="1" fill="currentColor"/>
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#pmc-grid)"/>
+              </svg>
+            </div>
+            <div class="pmc-svg-wrap">
+              <svg class="pmc-svg" role="application"
+                   aria-label="Atividade dos agentes: gráfico interativo. Use as setas para percorrer os pontos."
+                   tabindex="0">
+                <defs class="pmc-defs"></defs>
+                <!-- curva -->
+                <path class="pmc-area" fill="none" stroke="none" fill-opacity="0.6"/>
+                <path class="pmc-line" fill="none" stroke="var(--vermelho-texto)" stroke-width="2"/>
+                <!-- barras -->
+                <g class="pmc-bars" style="display:none"></g>
+                <!-- ponto marcado -->
+                <circle class="pmc-dot-ring" r="10" fill="none" stroke="var(--vermelho-texto)" stroke-width="1.5" style="display:none"/>
+                <circle class="pmc-dot"      r="5"  fill="var(--vermelho-texto)" stroke="var(--cartao)" stroke-width="3" style="display:none"/>
+              </svg>
+              <!-- tooltip -->
+              <div class="pmc-tip" hidden>
+                <div class="pmc-tip-val"></div>
+                <div class="pmc-tip-date"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- conteúdo por cima -->
+          <div class="pmc-content">
+            <div class="pmc-head">
+              <div class="pmc-head-start">
+                <h3 class="pmc-title">Agentes em operação</h3>
+                <span class="pmc-label-demo">Demo</span>
+                <!-- toggle curva / barras -->
+                <div class="pmc-toggle" role="group" aria-label="Tipo de gráfico">
+                  <button class="pmc-toggle-btn" data-view="curve" aria-pressed="true" aria-label="Curva" title="Curva">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>
+                    </svg>
+                  </button>
+                  <button class="pmc-toggle-btn" data-view="bar" aria-pressed="false" aria-label="Barras" title="Barras">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="pmc-head-end">
+                <span class="pmc-trend" aria-live="polite">
+                  <span class="pmc-trend-arrow">↑</span>
+                  <span class="pmc-trend-pct">0,0%</span>
+                </span>
+                <!-- menu período -->
+                <div class="pmc-periodo">
+                  <button class="pmc-periodo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Selecionar período">
+                    <span class="pmc-periodo-label">Últimos 30 dias</span>
+                    <span class="pmc-periodo-chevron" aria-hidden="true">▾</span>
+                  </button>
+                  <div class="pmc-menu" role="listbox" aria-label="Período" hidden>
+                    <button class="pmc-menu-item" role="option" aria-selected="false" data-label="Últimos 7 dias" tabindex="-1">
+                      Últimos 7 dias <span class="pmc-menu-check" aria-hidden="true">✓</span>
+                    </button>
+                    <button class="pmc-menu-item" role="option" aria-selected="false" data-label="Últimos 14 dias" tabindex="-1">
+                      Últimos 14 dias <span class="pmc-menu-check" aria-hidden="true">✓</span>
+                    </button>
+                    <button class="pmc-menu-item" role="option" aria-selected="true"  data-label="Últimos 30 dias" tabindex="-1">
+                      Últimos 30 dias <span class="pmc-menu-check" aria-hidden="true">✓</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pmc-total" aria-label="Total do período">0</div>
+          </div>
+
+          <!-- rodapé -->
+          <div class="pmc-foot">
+            <div class="pmc-delta" aria-live="polite">
+              <span class="pmc-delta-val">+0</span>
+              <span class="pmc-delta-label">último registro</span>
+            </div>
+            <div class="pmc-stats" aria-label="Estatísticas do período">
+              <span><span class="pmc-stat-val pmc-stat-peak">0</span> máx</span>
+              <span class="pmc-sep">·</span>
+              <span><span class="pmc-stat-val pmc-stat-low">0</span> mín</span>
+              <span class="pmc-sep">·</span>
+              <span><span class="pmc-stat-val pmc-stat-avg">0</span> média</span>
+            </div>
+          </div>
+
+        </div><!-- /pmc-root -->
+      </div>
+      <div class="sobre__bio">
+        <p data-camada="texto">Sou Rodrigo Barbosa, fundador da <strong>ESY Tech</strong>, profissional especializado em infraestrutura de redes, sistemas de informação, desenvolvimento de software e soluções baseadas em Inteligência Artificial.</p>
+        <p data-camada="texto">Minha trajetória combina experiência prática na administração e integração de ambientes tecnológicos corporativos, com atuação em redes empresariais, segurança, servidores, automação de processos e transformação digital.</p>
+        <p data-camada="texto">Na ESY Tech, desenvolvo soluções que conectam infraestrutura, software e inteligência artificial para otimizar operações, automatizar tarefas e aumentar a eficiência das empresas.</p>
+        <p data-camada="texto">Minha abordagem une análise técnica, planejamento estratégico e implementação de soluções personalizadas, priorizando segurança, escalabilidade, confiabilidade e autonomia tecnológica para cada cliente.</p>
+      </div>
+    </div>
+
+    <div class="sobre__grade">
+      <div class="sobre__col">
+        <h3 class="sobre__h3" data-camada="texto">Formação &amp; especialidade</h3>
+        <p class="sobre__sub" data-camada="texto">Formação</p>
+        <ul class="sobre__lista">
+          <li><strong data-camada="texto">Sistemas de Informação</strong><span class="sobre__ano" data-camada="texto">2019 – 2022</span><span class="sobre__desc" data-camada="texto">Bacharelado · Desenvolvimento de Software, Sistemas e Redes.</span></li>
+          <li><strong data-camada="texto">Agentes de IA em produção</strong><span class="sobre__ano" data-camada="texto">2023 – hoje</span><span class="sobre__desc" data-camada="texto">Python · TypeScript · Postgres · n8n · Claude</span></li>
+        </ul>
+        <p class="sobre__sub" data-camada="texto">Serviços &amp; ferramentas</p>
+        <ul class="tags" data-duplica>
+          <li data-camada="texto">Agentes de IA</li>
+          <li data-camada="texto">Automação de processos</li>
+          <li data-camada="texto">Integrações</li>
+          <li data-camada="texto">APIs</li>
+          <li data-camada="texto">Painéis de dados</li>
+          <li data-camada="texto">WhatsApp</li>
+          <li data-camada="texto">RAG</li>
+        </ul>
+        <ul class="sobre__icones" aria-label="Ferramentas">
+          <li data-camada="bloco"><svg role="img" aria-label="Python"><use href="#i-python"/></svg></li>
+          <li data-camada="bloco"><svg role="img" aria-label="TypeScript"><use href="#i-typescript"/></svg></li>
+          <li data-camada="bloco"><svg role="img" aria-label="Postgres"><use href="#i-postgresql"/></svg></li>
+          <li data-camada="bloco"><svg role="img" aria-label="n8n"><use href="#i-n8n"/></svg></li>
+          <li data-camada="bloco"><svg role="img" aria-label="Claude"><use href="#i-claude"/></svg></li>
+          <li data-camada="bloco"><svg role="img" aria-label="Docker"><use href="#i-docker"/></svg></li>
+        </ul>
+      </div>
+
+      <div class="sobre__col">
+        <h3 class="sobre__h3" data-camada="texto">Do diagnóstico ao ar</h3>
+        <ol class="passos" data-duplica>
+          <li class="passo"><span class="passo__n" data-camada="texto">01</span><i class="passo__anel" data-camada="bloco" aria-hidden="true"></i><div><strong data-camada="texto">Diagnóstico</strong><p data-camada="texto">Mapeio o que se repete, quanto custa e onde o erro acontece.</p></div></li>
+          <li class="passo"><span class="passo__n" data-camada="texto">02</span><i class="passo__anel" data-camada="bloco" aria-hidden="true"></i><div><strong data-camada="texto">Desenho</strong><p data-camada="texto">Fluxo, regras e o que o agente nunca pode fazer sozinho.</p></div></li>
+          <li class="passo"><span class="passo__n" data-camada="texto">03</span><i class="passo__anel" data-camada="bloco" aria-hidden="true"></i><div><strong data-camada="texto">Protótipo</strong><p data-camada="texto">Um agente rodando com dados reais em uma semana.</p></div></li>
+          <li class="passo"><span class="passo__n" data-camada="texto">04</span><i class="passo__anel" data-camada="bloco" aria-hidden="true"></i><div><strong data-camada="texto">Construção</strong><p data-camada="texto">Integrações, painel, alertas e testes de ponta a ponta.</p></div></li>
+          <li class="passo"><span class="passo__n" data-camada="texto">05</span><i class="passo__anel" data-camada="bloco" aria-hidden="true"></i><div><strong data-camada="texto">No ar</strong><p data-camada="texto">Acompanho as primeiras semanas e ajusto com números.</p></div></li>
+        </ol>
+      </div>
+
+      <figure class="sobre__card" data-camada="bloco">
+        <span class="sobre__aspas" data-camada="texto" aria-hidden="true">“</span>
+        <blockquote class="sobre__frase"><span data-camada="texto">Agente bom é o que você esquece</span> <span class="sobre__frase-2" data-camada="texto">que está rodando.</span></blockquote>
+        <figcaption class="sobre__assina" data-camada="texto" data-ajusta="46,-22">Rodrigo</figcaption>
+        <p class="sobre__card-pe" data-camada="texto">Vamos automatizar<br />o que se repete.</p>
+        <svg class="ico sobre__aster" data-camada="bloco" aria-hidden="true"><use href="#u-aster"/></svg>
+      </figure>
+    </div>
+  </div>
+</section>
