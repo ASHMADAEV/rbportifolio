@@ -4,11 +4,11 @@
   <div class="secao__dentro">
     <div class="sobre__topo">
       <div>
-        <span class="secao__rotulo" data-camada="texto">02 / Por trás do código</span>
+        <span class="secao__rotulo" data-camada="texto">02 / Sobre mim</span>
         <h2 class="titulo-cond"><span data-camada="texto">Mais que código<span class="pq">.</span></span><br /><span data-camada="texto">Sistemas que <span class="vermelho">trabalham.</span></span></h2>
 
         <!-- Progress Metric Card — dados demonstrativos de atividade dos agentes -->
-        <div class="pmc-root" aria-label="Métricas de atividade dos agentes de IA" role="region">
+        <div class="pmc-root" data-camada="bloco" aria-label="Demonstração de painel de atividade dos agentes de IA com dados simulados" role="region">
 
           <!-- gráfico (atrás do conteúdo) -->
           <div class="pmc-region">
@@ -25,7 +25,7 @@
             </div>
             <div class="pmc-svg-wrap">
               <svg class="pmc-svg" role="application"
-                   aria-label="Atividade dos agentes: gráfico interativo. Use as setas para percorrer os pontos."
+                   aria-label="Atividade simulada dos agentes. Use as setas para percorrer os pontos."
                    tabindex="0">
                 <defs class="pmc-defs"></defs>
                 <!-- curva -->
@@ -38,7 +38,7 @@
                 <circle class="pmc-dot"      r="5"  fill="var(--vermelho-texto)" stroke="var(--cartao)" stroke-width="3" style="display:none"/>
               </svg>
               <!-- tooltip -->
-              <div class="pmc-tip" hidden>
+              <div class="pmc-tip" role="status" hidden>
                 <div class="pmc-tip-val"></div>
                 <div class="pmc-tip-date"></div>
               </div>
@@ -49,8 +49,8 @@
           <div class="pmc-content">
             <div class="pmc-head">
               <div class="pmc-head-start">
-                <h3 class="pmc-title">Agentes em operação</h3>
-                <span class="pmc-label-demo">Demo</span>
+                <h3 class="pmc-title">Atividade de agentes</h3>
+                <span class="pmc-label-demo">Simulado</span>
                 <!-- toggle curva / barras -->
                 <div class="pmc-toggle" role="group" aria-label="Tipo de gráfico">
                   <button class="pmc-toggle-btn" data-view="curve" aria-pressed="true" aria-label="Curva" title="Curva">
@@ -72,19 +72,19 @@
                 </span>
                 <!-- menu período -->
                 <div class="pmc-periodo">
-                  <button class="pmc-periodo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Selecionar período">
-                    <span class="pmc-periodo-label">Últimos 30 dias</span>
+                  <button class="pmc-periodo-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="pmc-registros" aria-label="Selecionar registros simulados">
+                    <span class="pmc-periodo-label">Toda a série</span>
                     <span class="pmc-periodo-chevron" aria-hidden="true">▾</span>
                   </button>
-                  <div class="pmc-menu" role="listbox" aria-label="Período" hidden>
-                    <button class="pmc-menu-item" role="option" aria-selected="false" data-label="Últimos 7 dias" tabindex="-1">
-                      Últimos 7 dias <span class="pmc-menu-check" aria-hidden="true">✓</span>
+                  <div class="pmc-menu" id="pmc-registros" role="listbox" aria-label="Registros simulados" hidden>
+                    <button class="pmc-menu-item" role="option" aria-selected="false" data-label="4 registros" tabindex="-1">
+                      4 registros <span class="pmc-menu-check" aria-hidden="true">✓</span>
                     </button>
-                    <button class="pmc-menu-item" role="option" aria-selected="false" data-label="Últimos 14 dias" tabindex="-1">
-                      Últimos 14 dias <span class="pmc-menu-check" aria-hidden="true">✓</span>
+                    <button class="pmc-menu-item" role="option" aria-selected="false" data-label="7 registros" tabindex="-1">
+                      7 registros <span class="pmc-menu-check" aria-hidden="true">✓</span>
                     </button>
-                    <button class="pmc-menu-item" role="option" aria-selected="true"  data-label="Últimos 30 dias" tabindex="-1">
-                      Últimos 30 dias <span class="pmc-menu-check" aria-hidden="true">✓</span>
+                    <button class="pmc-menu-item" role="option" aria-selected="true" data-label="Toda a série" tabindex="-1">
+                      Toda a série <span class="pmc-menu-check" aria-hidden="true">✓</span>
                     </button>
                   </div>
                 </div>
@@ -152,7 +152,7 @@
         <ol class="passos" data-duplica>
           <li class="passo"><span class="passo__n" data-camada="texto">01</span><i class="passo__anel" data-camada="bloco" aria-hidden="true"></i><div><strong data-camada="texto">Diagnóstico</strong><p data-camada="texto">Mapeio o que se repete, quanto custa e onde o erro acontece.</p></div></li>
           <li class="passo"><span class="passo__n" data-camada="texto">02</span><i class="passo__anel" data-camada="bloco" aria-hidden="true"></i><div><strong data-camada="texto">Desenho</strong><p data-camada="texto">Fluxo, regras e o que o agente nunca pode fazer sozinho.</p></div></li>
-          <li class="passo"><span class="passo__n" data-camada="texto">03</span><i class="passo__anel" data-camada="bloco" aria-hidden="true"></i><div><strong data-camada="texto">Protótipo</strong><p data-camada="texto">Um agente rodando com dados reais em uma semana.</p></div></li>
+          <li class="passo"><span class="passo__n" data-camada="texto">03</span><i class="passo__anel" data-camada="bloco" aria-hidden="true"></i><div><strong data-camada="texto">Protótipo</strong><p data-camada="texto">Testo um protótipo com a equipe antes da integração.</p></div></li>
           <li class="passo"><span class="passo__n" data-camada="texto">04</span><i class="passo__anel" data-camada="bloco" aria-hidden="true"></i><div><strong data-camada="texto">Construção</strong><p data-camada="texto">Integrações, painel, alertas e testes de ponta a ponta.</p></div></li>
           <li class="passo"><span class="passo__n" data-camada="texto">05</span><i class="passo__anel" data-camada="bloco" aria-hidden="true"></i><div><strong data-camada="texto">No ar</strong><p data-camada="texto">Acompanho as primeiras semanas e ajusto com números.</p></div></li>
         </ol>

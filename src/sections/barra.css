@@ -95,7 +95,7 @@
 /* movimento reduzido: a página já abre pronta e não há agentes */
 html.sem-agentes .barra { display: none; }
 
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .barra { bottom: 12px; gap: 10px; height: 44px; padding-left: 10px; }
   .barra__agentes,
   .barra__progresso,

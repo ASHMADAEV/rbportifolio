@@ -15,6 +15,7 @@ import { gsap } from 'gsap';
 import { CORES, criaAgentes, novoAgente, modo, vai, para, clique } from './agentes.js';
 import { caixa, limpaEtiquetas } from './caixas.js';
 import { divide, digita, junta } from './digita.js';
+import { desenhaMarca } from './intro.js';
 
 const raiz = document.documentElement;
 const celular = matchMedia('(max-width: 760px)');
@@ -182,6 +183,13 @@ export function enxame(barra) {
     for (const c of g.camadas) finaliza(c, true);
     if (g.estado !== 'pronta') fimDoGrupo(g);
   }
+
+  // Se o visitante interagir antes de terminar uma montagem, conclua as cópias
+  // antes que a filtragem esconda a origem ou o destino de um arraste.
+  document.addEventListener('antesdefiltrar', (e) => {
+    const g = grupos.find((grupo) => grupo.el === e.target);
+    if (g?.estado === 'montando') conclui(g);
+  });
 
   function finaliza(c, rapido = false) {
     if (c.estado === 'pronta') return;
@@ -443,7 +451,7 @@ export function enxame(barra) {
   // (fundos, fios, ícones) e o conteúdo troca: os textos são digitados de novo e a imagem é revelada.
   const unidadeDup = (el) => {
     const u = el.closest('[data-duplica] > *');
-    return u && u !== u.parentElement.firstElementChild ? u : null;
+    return u && u !== u.parentElement.querySelector(':scope > :not([hidden])') ? u : null;
   };
   const camadasDe = (u) => [u, ...u.querySelectorAll('[data-camada]')].map((e) => porEl.get(e)).filter(Boolean);
   const unidadePronta = (u) => { const cs = camadasDe(u); return cs.length > 0 && cs.every((c) => c.estado === 'pronta'); };
@@ -858,7 +866,10 @@ export function enxame(barra) {
     }
   }
 
-  // ---------- abertura: os agentes chegam e rodeiam o símbolo enquanto a página carrega ----------
+  // ---------- abertura: os agentes desenham a marca enquanto a página carrega ----------
+  const marca = document.querySelector('.enx-logo');
+  const modeloMarca = marca.cloneNode(true);
+  let logo = marca;
   function carregado() {
     const fontes = document.fonts
       ? Promise.all([
@@ -877,49 +888,22 @@ export function enxame(barra) {
     relogioLiga();
     barra.estado('escaneando');
     barra.scan(0);
-    const cx = scrollX + innerWidth / 2;
-    const cy = scrollY + innerHeight * 0.46;
-    const logo = document.createElement('div');
-    logo.className = 'enx-logo';
-    const marca = document.createElement('img');
-    marca.src = `${import.meta.env.BASE_URL}img/esyo-logo.webp`;
-    marca.style.cssText = 'width:100%;height:100%;object-fit:contain;';
-    marca.alt = '';
-    logo.replaceChildren(marca);
-    logo.style.transform = `translate(${cx}px, ${cy}px)`;
-    palco.append(logo);
-    gsap.fromTo(logo, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'expo.out' });
-
-    const R = Math.hypot(innerWidth, innerHeight) * 0.62;
-    const esc = Math.min(1, innerWidth / 1440 + 0.2);
-    const slots = ags.map((a, i) => {
-      const ang = Math.random() * Math.PI * 2;
-      a.x = cx + Math.cos(ang) * R;
-      a.y = cy + Math.sin(ang) * R;
-      return { th: (i / ags.length) * Math.PI * 2 + rand(-0.3, 0.3), r: rand(70, 150) * esc, w: rand(0.6, 1.2), fase: rand(0, 6) };
-    });
-    let t = 0;
-    const tick = (_, dt) => {
-      const k = gsap.globalTimeline.timeScale();
-      const s = (dt / 1000) * k;
-      t += s;
-      const f = 1 - Math.exp(-s * 3.2);
-      ags.forEach((a, i) => {
-        const sl = slots[i];
-        const ang = sl.th + sl.w * t;
-        const rr = sl.r + 16 * Math.sin(t * 1.7 + sl.fase);
-        a.x += (cx + Math.cos(ang) * rr - a.x) * f;
-        a.y += (cy + Math.sin(ang) * rr * 0.8 - a.y) * f;
-      });
-    };
-    gsap.ticker.add(tick);
+    palco.prepend(logo);
+    try {
+      desenhaMarca(logo, ags);
+    } catch (erro) {
+      console.warn(erro);
+      const estatica = modeloMarca.cloneNode(true);
+      logo.replaceWith(estatica);
+      logo = estatica;
+    }
     const scan = { p: 0 };
     gsap.to(scan, { p: 0.85, duration: 1.6, ease: 'power1.inOut', onUpdate: () => barra.scan(scan.p) });
     await Promise.race([Promise.all([espera(1.8), carregado()]), espera(5)]);
-    gsap.ticker.remove(tick);
     if (gen !== geracao) return;
     await anima(scan, { p: 1, duration: 0.2, onUpdate: () => barra.scan(scan.p) });
-    gsap.to(logo, { opacity: 0, scale: 0.92, duration: 0.3, ease: 'power1.out', onComplete: () => logo.remove(), onInterrupt: () => logo.remove() });
+    if (gen !== geracao) return;
+    gsap.to(logo, { autoAlpha: 0, duration: 0.3, ease: 'power1.out' });
     barra.estado('montando');
     introViva = false;
   }
@@ -1045,7 +1029,7 @@ export function enxame(barra) {
     ioEntra?.disconnect();
     ioSai?.disconnect();
     tiraFantasmas();
-    palco.querySelectorAll('.cx, .caret, .clique, .enx-logo, .guia').forEach((e) => e.remove());
+    palco.querySelectorAll('.cx, .caret, .clique, .guia').forEach((e) => e.remove());
     limpaEtiquetas();
     document.querySelectorAll('.cx__fill').forEach((e) => e.remove());
     for (const c of camadas) {

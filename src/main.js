@@ -1,4 +1,4 @@
-import '@fontsource/anton/400.css';
+import '@fontsource/anton/latin-400.css';
 import '@fontsource-variable/caveat/wght.css';
 import '@fontsource-variable/manrope/wght.css';
 import './styles/tokens.css';
@@ -7,6 +7,7 @@ import './styles/enxame.css';
 import './sections/nav.css';
 import './sections/hero.css';
 import './styles/secao.css';
+import './sections/servicos.css';
 import './sections/projetos.css';
 import './sections/sobre.css';
 import './sections/metrica.css';
@@ -15,6 +16,7 @@ import './sections/contato.css';
 import './sections/barra.css';
 import './estilo.js';
 
+import { idiomas } from './motion/idioma.js';
 import { nav } from './motion/nav.js';
 import { barra } from './motion/barra.js';
 import { enxame } from './motion/enxame.js';
@@ -22,6 +24,7 @@ import { interface_ } from './motion/interface.js';
 import { metrica } from './motion/metrica.js';
 
 nav();
+idiomas();
 interface_();
 metrica();
 enxame(barra());

@@ -1,3 +1,4 @@
+import { frase, locale } from './idioma.js';
 // Barra dos agentes: mostra o escaneamento, quantas camadas já foram montadas e os controles (Tour, velocidade,
 // montar de novo). Só interface: quem decide o que acontece é o enxame.
 export function barra() {
@@ -22,7 +23,7 @@ export function barra() {
     // página inteira montada: "Montada por N agentes em T s"
     fim(n, s) {
       fimN.textContent = n;
-      fimT.textContent = `${s.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} s`;
+      fimT.textContent = `${s.toLocaleString(locale, { maximumFractionDigits: 1 })} s`;
       el.dataset.estado = 'fim';
     },
     scan(p) { scan.style.transform = `scaleX(${p})`; },
@@ -32,11 +33,11 @@ export function barra() {
     },
     tour(on) {
       btTour.setAttribute('aria-pressed', String(on));
-      btTour.textContent = on ? 'Em tour' : 'Tour';
+      btTour.textContent = on ? frase('Stop', 'Arrêter', 'Parar') : frase('Tour', 'Visite', 'Tour');
     },
     vel(v) {
       btVel.textContent = `${v}×`;
-      btVel.setAttribute('aria-label', `Velocidade dos agentes: ${v}×`);
+      btVel.setAttribute('aria-label', `${frase('Agent speed', 'Vitesse des agents', 'Velocidade dos agentes')}: ${v}×`);
     },
     aoTour(fn) { btTour.addEventListener('click', fn); },
     aoVel(fn) { btVel.addEventListener('click', fn); },

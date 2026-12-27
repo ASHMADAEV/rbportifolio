@@ -1,4 +1,5 @@
-// Componentes das seções: filtro e busca dos projetos, faixa das ferramentas, comparador rascunho → no ar, sanfona da
+import { frase } from './idioma.js';
+// Componentes das seções: filtro e busca dos projetos, faixa das ferramentas, comparador de conceito, sanfona da
 // trajetória, replay. Funcionam sozinhos, com ou sem enxame. Quando a pessoa mexe num deles (ponteiro ou teclado),
 // o grupo ganha data-tocado e os agentes não o testam mais.
 import { gsap } from 'gsap';
@@ -11,32 +12,64 @@ const marcaToque = (el) => {
 };
 const sem = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
-// filtro em abas + busca: a aba apaga os de fora sem mexer no layout; a busca tira da grade os que não batem
+// A busca usa o conteúdo original, antes da digitação e das cópias do enxame.
 function projetos(sec) {
   const grupo = sec.querySelector('.filtro');
   const bts = [...grupo.querySelectorAll('[data-filtro]')];
-  const cards = [...sec.querySelectorAll('.projeto')];
-  const campo = sec.querySelector('.busca__campo');
-  const vazio = sec.querySelector('.projetos__vazio');
-  let filtro = 'todos';
-  const aplica = () => {
-    const q = sem(campo.value);
-    let algum = false;
-    for (const c of cards) {
-      const bate = !q || sem(c.dataset.busca + ' ' + c.textContent).includes(q);
-      c.classList.toggle('some', !bate);
-      c.classList.toggle('fora', bate && filtro !== 'todos' && c.dataset.tipo !== filtro);
-      algum ||= bate;
-    }
-    vazio.hidden = algum;
-  };
-  bts.forEach((b) => b.addEventListener('click', () => {
-    filtro = b.dataset.filtro;
-    bts.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    aplica();
+  const grade = sec.querySelector('.projetos__grade');
+  const cards = [...grade.children].map((el) => ({
+    el,
+    texto: sem(`${el.dataset.busca ?? ''} ${el.textContent}`).replace(/\s+/g, ' '),
+    video: el.querySelector('video'),
   }));
-  campo.addEventListener('input', aplica);
-  sec.querySelector('.projetos__limpa').addEventListener('click', () => { campo.value = ''; aplica(); campo.focus(); });
+  const campo = sec.querySelector('.busca__campo');
+  const vazioTexto = sec.querySelector('[data-vazio-texto]');
+  const limpa = sec.querySelector('.projetos__limpa');
+  const nota = sec.querySelector('.projetos__nota');
+  let filtro = 'todos';
+  function aplica(tipo) {
+    sec.dispatchEvent(new Event('antesdefiltrar', { bubbles: true }));
+    filtro = tipo;
+    bts.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === filtro)));
+    const termos = sem(campo.value).split(/\s+/);
+    let temCategoria = false;
+    let temResultado = false;
+    let temConceito = false;
+    for (const { el, texto, video } of cards) {
+      const pertence = filtro === 'todos' || el.dataset.tipo === filtro;
+      const visivel = pertence && termos.every((t) => texto.includes(t));
+      el.hidden = !visivel;
+      if (!visivel) video?.pause();
+      temCategoria ||= pertence;
+      temResultado ||= visivel;
+      temConceito ||= visivel && el.dataset.tipo !== 'sites';
+    }
+    grade.hidden = !temResultado;
+    grade.scrollLeft = 0;
+    nota.hidden = !temConceito;
+    limpa.hidden = temResultado;
+    const mensagem = temCategoria
+      ? frase('No matching projects in this selection.', 'Aucun projet ne correspond à cette recherche.', 'Nenhum projeto corresponde à busca nesta seleção.')
+      : frase('No demos in this category yet.', 'Aucune démo dans cette catégorie pour le moment.', 'Ainda não há demonstrações nesta categoria.');
+    const aviso = temResultado ? '' : mensagem;
+    if (vazioTexto.textContent !== aviso) vazioTexto.textContent = aviso;
+  }
+  bts.forEach((b) => b.addEventListener('click', (e) => {
+    if (e.isTrusted) grupo.dataset.tocado = '';
+    aplica(b.dataset.filtro);
+  }));
+  campo.addEventListener('input', () => {
+    grupo.dataset.tocado = '';
+    aplica(filtro);
+  });
+  limpa.addEventListener('click', () => {
+    grupo.dataset.tocado = '';
+    campo.value = '';
+    aplica('todos');
+    campo.focus();
+  });
+  sec.addEventListener('focusin', () => { grupo.dataset.tocado = ''; });
+  grade.addEventListener('play', () => { grupo.dataset.tocado = ''; }, true);
   marcaToque(grupo);
 }
 
@@ -72,11 +105,14 @@ function ferramentas(el) {
     x += (dt / 1000) * 28;
     poe();
   });
-  if (reduz) pausa.setAttribute('aria-pressed', 'true');
+  const pausar = pausa.ariaLabel;
+  const continuar = frase('Resume scrolling', 'Reprendre le défilement', 'Continuar a faixa');
+  const verTodas = todas.querySelector('.ferramentas__todas-t').textContent;
+  if (reduz) { pausa.ariaPressed = 'true'; pausa.ariaLabel = continuar; }
   pausa.addEventListener('click', () => {
     parado = !parado;
     pausa.setAttribute('aria-pressed', String(parado));
-    pausa.setAttribute('aria-label', parado ? 'Continuar a faixa' : 'Pausar a faixa');
+    pausa.setAttribute('aria-label', parado ? continuar : pausar);
   });
   el.querySelectorAll('[data-passo]').forEach((b) => b.addEventListener('click', () => {
     const o = { x };
@@ -93,7 +129,7 @@ function ferramentas(el) {
     const abre = !el.classList.contains('todas');
     el.classList.toggle('todas', abre);
     todas.setAttribute('aria-expanded', String(abre));
-    todas.querySelector('.ferramentas__todas-t').textContent = abre ? 'Ver menos' : 'Ver todas (12)';
+    todas.querySelector('.ferramentas__todas-t').textContent = abre ? frase('Show less', 'Réduire', 'Ver menos') : verTodas;
     if (!abre) poe();
   });
 }
@@ -160,11 +196,17 @@ function sanfona(lista) {
 
 // formulário: monta o e-mail com o que a pessoa escreveu
 function formulario(form) {
+  for (const campo of form.querySelectorAll('[required]')) {
+    campo.addEventListener('input', () => campo.setCustomValidity(''));
+    campo.addEventListener('invalid', () => campo.setCustomValidity(campo.validity.typeMismatch
+      ? frase('Enter a valid email address.', 'Saisissez une adresse e-mail valide.', 'Informe um e-mail válido.')
+      : frase('Please fill in this field.', 'Veuillez remplir ce champ.', 'Preencha este campo.')));
+  }
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const d = new FormData(form);
     const corpo = `Nome: ${d.get('nome')}\nE-mail: ${d.get('email')}\n\nO que se repete:\n${d.get('tarefa')}`;
-    location.href = `${form.getAttribute('action')}?subject=${encodeURIComponent('Diagnóstico')}&body=${encodeURIComponent(corpo)}`;
+    location.href = `${form.getAttribute('action')}?subject=${encodeURIComponent(form.dataset.assunto)}&body=${encodeURIComponent(corpo)}`;
   });
 }
 

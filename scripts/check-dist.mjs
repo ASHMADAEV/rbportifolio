@@ -4,10 +4,7 @@ import { resolve, sep } from 'node:path';
 
 const base = process.argv[2] || '/';
 const dist = resolve('dist');
-const html = readFileSync(resolve(dist, 'index.html'), 'utf8');
-assert.doesNotMatch(html, /<!--\s*@secao|\{\{contato\./, 'Há placeholders no build');
-const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
-assert.equal(new Set(ids).size, ids.length, 'IDs duplicados');
+let ids;
 let total = 0;
 function verifica(valor) {
   if (/^(?:https?:|mailto:|tel:|data:)/.test(valor)) return;
@@ -21,15 +18,24 @@ function verifica(valor) {
     assert.ok(caminho.startsWith(base), `Recurso fora da base ${base}: ${caminho}`);
     caminho = caminho.slice(base.length);
   }
+  if (!caminho || caminho.endsWith('/')) caminho += 'index.html';
   const arquivo = resolve(dist, decodeURIComponent(caminho));
   assert.ok(arquivo.startsWith(dist + sep), `Recurso fora de dist: ${valor}`);
   assert.ok(existsSync(arquivo), `Recurso ausente: ${valor}`);
   total++;
 }
-for (const match of html.matchAll(/\b(?:src|href|aria-controls)="([^"]+)"/g)) {
-  // aria-controls referencia IDs, não arquivos.
-  if (match[0].startsWith('aria-controls')) assert.ok(ids.includes(match[1]), `Controle sem conteúdo: ${match[1]}`);
-  else verifica(match[1]);
+for (const [file, lang] of [['index.html','en'], ['fr/index.html','fr'], ['pt/index.html','pt-BR']]) {
+  const html = readFileSync(resolve(dist, file), 'utf8');
+  assert.doesNotMatch(html, /<!--\s*@(?:secao|sites|pagina|seo|idiomas)|\{\{(?:contato|site|servico)\./, 'Há placeholders no build');
+  ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length, 'IDs duplicados');
+  assert.ok(html.includes('lang="' + lang + '"'), file);
+  assert.equal(html.match(/rel="alternate"/g)?.length, 4);
+  for (const match of html.matchAll(/\b(?:src|poster|href|aria-controls)="([^"]+)"/g)) {
+    // aria-controls referencia IDs, não arquivos.
+    if (match[0].startsWith('aria-controls')) assert.ok(ids.includes(match[1]), `Controle sem conteúdo: ${match[1]}`);
+    else verifica(match[1]);
+  }
 }
 for (const nome of readdirSync(resolve(dist, 'assets')).filter((nome) => nome.endsWith('.css'))) {
   const css = readFileSync(resolve(dist, 'assets', nome), 'utf8');

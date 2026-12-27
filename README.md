@@ -17,7 +17,7 @@ Abra `http://localhost:5300`. `?pronto` mostra a página montada; movimento redu
 
 ```text
 src/
-  config/       Dados de contato
+  config/       Dados de contato e demonstrações de sites
   sections/     HTML e CSS de cada seção
   styles/       Tokens e estilos compartilhados
   motion/       Enxame, navegação e interações
@@ -58,8 +58,35 @@ Veja [deploy e validação](docs/DEPLOY.md) para subpastas, limitações e resta
 
 Preserve os atributos `data-camada`, `data-montagem`, `data-duplica`, `data-ajusta` e `data-teste`. As regras completas estão no [AGENTS.md](AGENTS.md).
 
+## Sites interativos
+
+Mantenha a lista em `src/config/sites.js` vazia até ter os textos, a demonstração funcionando e os arquivos próprios ou autorizados. Para cada site, acrescente um objeto com estes campos de texto.
+
+| Campo | Conteúdo |
+|---|---|
+| `titulo` | Nome da demonstração |
+| `categoria` | Tipo de experiência, como animação, narrativa cinematográfica ou 3D |
+| `descricao` | Uma frase sobre o que a pessoa pode explorar |
+| `link` | URL HTTPS da demonstração, conferida em desktop e celular |
+| `capa` | Caminho local a partir de `/` para um WebP de 1280 × 800 em `public/img/`. Também serve de pôster do vídeo |
+| `alt` | Descrição visual da capa |
+| `video` | Opcional. Caminho local para o clipe em `public/video/`. Prefira MP4 com H.264 |
+| `legendas` | Caminho local para WebVTT em português quando houver fala ou sons relevantes |
+
+Use nomes de arquivo sem espaços ou acentos. Omita o prefixo `public` nos caminhos. O plugin em `build/secoes.js` preenche `src/sections/site.html` antes da montagem. O vídeo tem controles nativos, reprodução na página e início manual. O link fica separado dos controles. Sem vídeo, aparece a capa.
+
+Execute `npm run check` para validar os campos e a presença dos arquivos locais. Verifique manualmente as permissões de uso, o destino do link, o enquadramento e as legendas antes de publicar.
+
 ## Pendências de conteúdo antes de publicar
 
-Os projetos Balcão Ágil, Cobrança Leve e Medidor e suas telas continuam sendo conteúdo da demo. As telas são imagens geradas; o wireframe corresponde somente ao primeiro projeto. Os números do hero e a série marcada “Demo” no gráfico precisam ser revisados antes de serem apresentados como resultados reais. A foto da demo original representa uma pessoa que não existe; o retrato e a marca já foram substituídos nesta personalização, mas a origem e a versão final das imagens devem ser confirmadas antes da publicação.
+Balcão Ágil, Cobrança Leve e Medidor são conceitos visuais da demo. As telas são imagens geradas. O wireframe corresponde apenas ao Balcão Ágil. O gráfico mostra uma série simulada. O hero apresenta áreas de atuação.
+
+A foto da demo original representa uma pessoa que não existe. O retrato e a marca já foram substituídos nesta personalização. Confirme a origem, a autorização de uso e a versão final de ambos, assim como a bio, a formação, os cargos, os períodos da trajetória e os prazos de atendimento.
 
 O formulário abre o aplicativo de e-mail do visitante via `mailto:`. Não envia mensagens por servidor nem confirma entrega. WhatsApp, GitHub e LinkedIn abrem os serviços externos.
+
+## Idiomas e prévia
+
+O Vite monta HTML em inglês em `/`, francês em `/fr/` e português brasileiro em `/pt/`. Use `?pronto` para revisar sem a montagem. As seções em `src/sections/` fornecem o texto em português. Ao editar uma frase ou atributo, atualize também a chave correspondente em `build/traducoes.json`. Os textos de interação ficam em `src/motion/`.
+
+Se o domínio mudar, revise `build/idiomas.js`, `public/sitemap.xml` e `public/robots.txt`. O formulário prepara um rascunho no aplicativo de e-mail do visitante.

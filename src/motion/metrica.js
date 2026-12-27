@@ -1,3 +1,4 @@
+import { frase, locale } from './idioma.js';
 /**
  * metrica.js — Progress Metric Card em JS vanilla.
  * Compatível com a stack do projeto (Vite + HTML puro).
@@ -7,47 +8,36 @@
 /* ── dados de demonstração ─────────────────────────────────────────────── */
 // Atividade dos agentes de IA da ESY Tech — dados demonstrativos.
 const SERIE = [
-  { value:  42, date: '01 out 2026' },
-  { value:  58, date: '04 out 2026' },
-  { value:  53, date: '07 out 2026' },
-  { value:  67, date: '10 out 2026' },
-  { value:  74, date: '13 out 2026' },
-  { value:  70, date: '16 out 2026' },
-  { value:  88, date: '19 out 2026' },
-  { value:  91, date: '22 out 2026' },
-  { value:  85, date: '25 out 2026' },
-  { value:  96, date: '28 out 2026' },
-  { value:  89, date: '31 out 2026' },
-  { value: 103, date: '03 nov 2026' },
-  { value:  98, date: '06 nov 2026' },
-  { value: 110, date: '09 nov 2026' },
-  { value: 107, date: '12 nov 2026' },
-  { value: 118, date: '15 nov 2026' },
-  { value: 114, date: '18 nov 2026' },
-  { value: 122, date: '21 nov 2026' },
+  { value:  42, date: '2026-10-01T12:00:00' },
+  { value:  58, date: '2026-10-04T12:00:00' },
+  { value:  53, date: '2026-10-07T12:00:00' },
+  { value:  67, date: '2026-10-10T12:00:00' },
+  { value:  74, date: '2026-10-13T12:00:00' },
+  { value:  70, date: '2026-10-16T12:00:00' },
+  { value:  88, date: '2026-10-19T12:00:00' },
+  { value:  91, date: '2026-10-22T12:00:00' },
+  { value:  85, date: '2026-10-25T12:00:00' },
+  { value:  96, date: '2026-10-28T12:00:00' },
+  { value:  89, date: '2026-10-31T12:00:00' },
+  { value: 103, date: '2026-11-03T12:00:00' },
+  { value:  98, date: '2026-11-06T12:00:00' },
+  { value: 110, date: '2026-11-09T12:00:00' },
+  { value: 107, date: '2026-11-12T12:00:00' },
+  { value: 118, date: '2026-11-15T12:00:00' },
+  { value: 114, date: '2026-11-18T12:00:00' },
+  { value: 122, date: '2026-11-21T12:00:00' },
 ];
 
-const PERIODOS = [
-  { label: 'Últimos 7 dias',  points: 4  },
-  { label: 'Últimos 14 dias', points: 7  },
-  { label: 'Últimos 30 dias', points: undefined },
-];
+const PERIODOS = [...document.querySelectorAll('.pmc-menu-item')].map(item => ({
+  label: item.dataset.label, points: parseInt(item.dataset.label, 10) || undefined,
+}));
 
 /* ── helpers de geometria ────────────────────────────────────────────────── */
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const lerp  = (a, b, t)   => a + (b - a) * t;
 const num   = v => Math.round(v * 1000) / 1000;
 
-/** Formata número compacto no estilo pt-BR: 3150 → "3,15 mil" */
-function fmt(n) {
-  const abs = Math.abs(n);
-  if (abs >= 1e6) return strip(n / 1e6) + ' mi';
-  if (abs >= 1e3) return strip(n / 1e3) + ' mil';
-  return n.toLocaleString('pt-BR');
-}
-function strip(n) {
-  return n.toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
-}
+const fmt = new Intl.NumberFormat(locale).format;
+const dataCurta = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
 
 /** Corta os últimos `n` pontos ou devolve todos */
 const slice = (data, n) => n && n < data.length ? data.slice(-n) : data;
@@ -148,7 +138,7 @@ class MetricCard {
   constructor(root) {
     this.root     = root;
     this.view     = 'curve';        // 'curve' | 'bar'
-    this.periodo  = PERIODOS[2];    // Últimos 30 dias
+    this.periodo  = PERIODOS[2];
     this.active   = null;           // índice do ponto marcado
     this.reduce   = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this._animRaf = null;
@@ -204,7 +194,7 @@ class MetricCard {
     this.elArea    = r.querySelector('.pmc-area');
     this.elLine    = r.querySelector('.pmc-line');
     this.elBarsG   = r.querySelector('.pmc-bars');
-    this.elDot     = r.querySelector('.pmc-dot-mark');
+    this.elDot     = r.querySelector('.pmc-dot');
     this.elDotRing = r.querySelector('.pmc-dot-ring');
     this.elClip    = r.querySelector('#pmc-clip rect');
     this.elTip     = r.querySelector('.pmc-tip');
@@ -224,29 +214,19 @@ class MetricCard {
       });
     });
 
-    // menu período — usa pointerdown (não click) porque o enxame chama preventDefault
-    // no pointerdown global, o que suprimiria o click nos itens do menu.
-    this.elPeriodo.addEventListener('pointerdown', (e) => {
-      e.stopPropagation();
-      e.preventDefault();     // evita que o enxame capture este evento
-      this._toggleMenu();
+    // O click nativo também funciona com Enter e Espaço.
+    this.elPeriodo.addEventListener('click', () => this._toggleMenu());
+    this.elMenu.addEventListener('focusout', (e) => {
+      if (e.relatedTarget && !this.elPeriodo.parentElement.contains(e.relatedTarget)) this._closeMenu();
     });
     this.elMenu.querySelectorAll('.pmc-menu-item').forEach(item => {
-      item.addEventListener('pointerdown', (e) => {
-        e.stopPropagation();  // não deixa chegar ao handler do documento
-        e.preventDefault();   // não deixa o enxame suprimir a ação
+      item.addEventListener('click', () => {
         this.periodo = PERIODOS.find(p => p.label === item.dataset.label);
         this._closeMenu();
         this._update(true);
+        this.elPeriodo.focus({ preventScroll: true });
       });
-      // teclado: Enter / Espaço ainda usam keydown (não afetado pelo enxame)
       item.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          this.periodo = PERIODOS.find(p => p.label === item.dataset.label);
-          this._closeMenu();
-          this._update(true);
-        }
         if (e.key === 'ArrowDown') { e.preventDefault(); (item.nextElementSibling || this.elMenu.firstElementChild)?.focus(); }
         if (e.key === 'ArrowUp')   { e.preventDefault(); (item.previousElementSibling || this.elMenu.lastElementChild)?.focus(); }
         if (e.key === 'Escape')    { e.preventDefault(); this._closeMenu(); this.elPeriodo.focus(); }
@@ -254,7 +234,7 @@ class MetricCard {
     });
     // fecha ao clicar fora (pointerdown, antes de qualquer click)
     document.addEventListener('pointerdown', (e) => {
-      if (!this.elMenu.hidden && !this.root.contains(e.target)) this._closeMenu();
+      if (!this.elMenu.hidden && !this.elPeriodo.parentElement.contains(e.target)) this._closeMenu();
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !this.elMenu.hidden) { this._closeMenu(); this.elPeriodo.focus(); }
@@ -313,7 +293,7 @@ class MetricCard {
     const isUp   = Math.abs(s.pct) < 0.5 ? 'flat' : s.net >= 0 ? 'up' : 'down';
     const accent = isUp === 'up' ? 'var(--vermelho-texto)' : isUp === 'down' ? '#ff4a3d' : 'var(--texto-3)';
 
-    if (resetActive) this.active = data.length - 1;
+    if (resetActive) this.active = null;
 
     // toggle visual
     this.elToggle.querySelectorAll('.pmc-toggle-btn').forEach(btn => {
@@ -327,9 +307,10 @@ class MetricCard {
       item.querySelector('.pmc-menu-check').style.visibility = sel ? '' : 'hidden';
     });
     this.elPeriodo.querySelector('.pmc-periodo-label').textContent = this.periodo.label;
+    this.elPeriodo.setAttribute('aria-label', `${frase('Simulated records', 'Relevés simulés', 'Registros simulados')} · ${this.periodo.label}`);
 
     // trend (seta + percentagem)
-    const pct = `${Math.abs(s.pct).toFixed(1).replace('.', ',')}%`;
+    const pct = `${Math.abs(s.pct).toLocaleString(locale, { maximumFractionDigits: 1 })}%`;
     this.elTrend.style.color = accent;
     this.elTrend.querySelector('.pmc-trend-pct').textContent = pct;
     const arrow = this.elTrend.querySelector('.pmc-trend-arrow');
@@ -565,14 +546,14 @@ class MetricCard {
       tipX = (idx + 0.5) * target.band;
     }
 
-    this.elTipVal.textContent  = `${data[idx].value} ativações`;
-    this.elTipDate.textContent = data[idx].date;
+    this.elTipVal.textContent  = `${data[idx].value} ${frase('activations', 'activations', 'ativações')}`;
+    this.elTipDate.textContent = dataCurta.format(new Date(data[idx].date));
     this.elTip.hidden = false;
     // posiciona: se couber à esquerda, vai; senão vai à direita
     const tipW = this.elTip.offsetWidth || 140;
     const left = tipX - tipW - 16 < 0 ? tipX + 16 : tipX - tipW - 16;
-    this.elTip.style.left      = `${left}px`;
-    this.elTip.style.top       = `${tipY - this.elTip.offsetHeight / 2}px`;
+    this.elTip.style.left = `${clamp(left, 0, w - tipW)}px`;
+    this.elTip.style.top = `${clamp(tipY - this.elTip.offsetHeight / 2, 0, h - this.elTip.offsetHeight)}px`;
 
     // ponto marcado (só na curva)
     if (this.view === 'curve' && pt) {

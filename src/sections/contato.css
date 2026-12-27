@@ -17,7 +17,7 @@
   gap: calc(56 * var(--su));
   align-items: center;
 }
-.contato__titulo { font-size: var(--s-fecho); line-height: 0.95; }
+.contato__titulo { font-size: calc(.84 * var(--s-fecho)); line-height: 0.95; }
 .contato__titulo span { white-space: nowrap; }
 .contato__texto {
   margin-top: calc(28 * var(--su));
@@ -90,7 +90,7 @@ a.canal:focus-visible { outline-offset: 2px; }
   position: absolute;
   left: 24px;
   top: 27%;
-  font: 400 58px / 0.92 var(--display);
+  font: 400 min(4vw, 52px) / 0.92 var(--display);
   text-transform: uppercase;
   rotate: -2deg;
 }

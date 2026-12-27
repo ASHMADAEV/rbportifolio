@@ -1,17 +1,21 @@
-/* 01 Projetos: filtro em abas com busca, três cards, faixa das ferramentas. E o bastidor (rascunho → no ar). */
+/* 01 Projetos: filtro, busca, conceitos, sites, ferramentas e comparador. */
 .projetos__barra {
   display: flex;
-  align-items: stretch;
+  align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 24px;
+  gap: 0 calc(24 * var(--su));
   margin-top: var(--s-titulo-conteudo);
   border-top: 1px solid var(--fio);
   border-bottom: 1px solid var(--fio);
 }
+.projetos__barra .abas { flex-wrap: wrap; }
+.projetos__barra .aba { white-space: nowrap; }
 .busca {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-height: 44px;
   color: var(--texto-2);
 }
 .busca svg { width: 19px; height: 19px; }
@@ -28,23 +32,31 @@
 .busca__campo::-webkit-search-cancel-button { filter: invert(1) opacity(0.5); }
 .busca:focus-within { color: var(--texto); }
 .busca:has(.busca__campo:focus-visible) { outline: 2px solid var(--sel); outline-offset: 2px; }
+.busca .busca__campo:focus-visible { outline: none; }
 
 .projetos__grade {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: calc(28 * var(--su));
   margin-top: calc(28 * var(--su));
 }
-.projeto { transition: opacity 0.35s var(--ease), filter 0.35s var(--ease); }
-.projeto.fora { opacity: 0.22; filter: grayscale(1); pointer-events: none; }
-.projeto.some { display: none; }
-.projeto__link { position: relative; display: block; }
+.projetos__grade[hidden] { display: none; }
+.projeto { min-width: 0; overflow-wrap: anywhere; }
+.projeto__conteudo, .projeto__link { position: relative; display: block; }
 .projeto__img {
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border: 1px solid var(--fio-forte);
-  background: #161313;
+  background: var(--cartao);
+}
+.projeto__img video { width: 100%; height: 100%; object-fit: contain; }
+.projeto__img:has(video:focus-visible) { outline: 2px solid var(--sel); outline-offset: -2px; }
+.projeto__descricao {
+  display: block;
+  margin-top: calc(12 * var(--su));
+  font: 500 max(14px, var(--s-pequeno)) / 1.5 var(--sans);
+  color: var(--texto-2);
 }
 .projeto__img img {
   width: 100%;
@@ -65,9 +77,9 @@
 }
 .projeto__pe {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
-  column-gap: 18px;
+  column-gap: calc(16 * var(--su));
   align-items: center;
   padding: 18px 0 20px;
   border-bottom: 1px solid var(--fio-forte);
@@ -104,11 +116,27 @@
 }
 .projeto__link:focus-visible { outline: 2px solid var(--sel); outline-offset: 4px; }
 .projetos__vazio {
-  margin-top: 28px;
-  font: 500 16px / 1.5 var(--sans);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 calc(20 * var(--su));
+  font: 500 max(16px, var(--s-corpo)) / 1.5 var(--sans);
   color: var(--texto-2);
 }
-.projetos__limpa { margin-left: 10px; color: var(--texto); text-decoration: underline; text-underline-offset: 4px; }
+.projetos__vazio:has([data-vazio-texto]:not(:empty)) { margin-top: calc(28 * var(--su)); }
+.projetos__limpa {
+  min-height: 44px;
+  color: var(--texto);
+  text-decoration: underline;
+  text-decoration-color: var(--vermelho-texto);
+  text-underline-offset: 4px;
+}
+.projetos__nota {
+  max-width: 760px;
+  margin-top: calc(14 * var(--su));
+  font: 400 max(14px, var(--s-pequeno)) / 1.6 var(--sans);
+  color: var(--texto-2);
+}
 
 /* ferramentas */
 .ferramentas {
@@ -194,7 +222,7 @@
 }
 .ferramentas.todas .ferramentas__btn { visibility: hidden; }
 
-/* bastidor: do rascunho ao ar */
+/* bastidor: do rascunho ao conceito */
 .bastidor__grade {
   display: grid;
   grid-template-columns: 0.72fr 1.28fr;
@@ -301,10 +329,12 @@
 }
 
 @media (max-width: 760px) {
-  .projetos__barra { flex-direction: column; gap: 0; }
-  .projetos__barra .abas { overflow-x: auto; scrollbar-width: none; margin: 0 -4px; }
+  .projetos__barra { flex-direction: column; align-items: stretch; }
+  .projetos__barra .abas { gap: 0; }
+  .projetos__barra .aba { padding-inline: calc(10 * var(--su)); }
+  .projetos__vazio { row-gap: calc(8 * var(--su)); }
   .busca { border-top: 1px solid var(--fio); }
-  .busca__campo { flex: 1; width: auto; padding: 14px 0; }
+  .busca__campo { flex: 1; min-width: 0; width: auto; padding: 14px 0; }
   /* celular: os cards viram um trilho de rolagem lateral comum */
   .projetos__grade {
     display: flex;
@@ -318,7 +348,6 @@
   }
   .projetos__grade::-webkit-scrollbar { display: none; }
   .projeto { flex: 0 0 84%; scroll-snap-align: start; }
-  .projeto.some { display: none; }
   .projeto__num { font-size: 46px; }
   .projeto__nome { font-size: 18px; }
   .ferramentas { margin-top: 64px; padding-top: 32px; }
@@ -331,4 +360,9 @@
   .bastidor__grade { grid-template-columns: 1fr; gap: 36px; }
   .comp__alca { width: 52px; height: 52px; margin: -26px 0 0 -26px; }
   .comp__legenda { font-size: 12px; }
+}
+@media (max-width: 520px) {
+  .projetos__barra .abas { display: grid; grid-template-columns: repeat(6, 1fr); }
+  .projetos__barra .aba { grid-column: span 2; padding-inline: 0; }
+  .projetos__barra .aba:nth-last-child(-n + 2) { grid-column: span 3; }
 }
